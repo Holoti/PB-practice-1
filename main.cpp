@@ -1,5 +1,6 @@
 #include <cstring>
 #include <iostream>
+#include <fstream>
 
 int main(int argc, char* argv[]) {
 	if (argc < 5) {
@@ -10,15 +11,15 @@ int main(int argc, char* argv[]) {
 	char* file_path;
 	bool kw_found = false;
 	bool fp_found = false;
-	for (int i = 0; i < argc-1; i++) {
+	for (int i = 0; i < argc - 1; ++i) {
 		if (strcmp(argv[i], "--word") == 0) {
-			keyword = argv[i+1];
+			keyword = argv[i + 1];
 			kw_found = true;
-			i++;
+			++i;
 		} else if (strcmp(argv[i], "--file") == 0) {
-			file_path = argv[i+1];
+			file_path = argv[i + 1];
 			fp_found = true;
-			i++;
+			++i;
 		}
 	}
 
@@ -31,26 +32,29 @@ int main(int argc, char* argv[]) {
 		return 0;
 	}
 
-	std::freopen(file_path, "r", stdin);
-	char* current_word;
-	while (std::cin >> current_word) {
-		bool good = true;
-		for (int i = 0; keyword[i] != '\0'; i++) {
+	int cnt = 0;
+	std::ifstream f(file_path);
+	char buffer[256];
+	while (f >> buffer) {
+		bool matches_keyword = true;
+		for (int i = 0; keyword[i] != '\0'; ++i) {
 			bool found = false;
-			for (int j = 0; current_word[j] != '\0'; j++) {
-				if (current_word[j] == keyword[i]) {
+			for (int j = 0; buffer[j] != '\0'; ++j) {
+				if (buffer[j] == keyword[i]) {
 					found = true;
 					break;
 				}
 			}
 			if (!found) {
-				good = false;
+				matches_keyword = false;
 				break;
 			}
 		}
-		if (good) {
-			std::cout << current_word << ' ';
+		if (matches_keyword) {
+			++cnt;
 		}
 	}
-	std::cout << std::endl;
+	std::cout << cnt << std::endl;
+
+	return 0;
 }
